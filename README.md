@@ -1,4 +1,4 @@
-# Mini-Inertial-Navigation-Display mIND1
+# Mini Inertial Navigation Display (mIND1)
 Mini Inertial Navigation Display for the Honeywell GG1320AN Digital Ring Laser Gyro
 
 mIND1 is a compact low cost instrument for testing the Honeywell GG1320AN ring laser gyro including a realistic heading display and readouts of relevant gyro parameters.  However, much of it could be adapted to other inertial navigation sensors like FOG or MEMS devices, or even mechanical gyros, if an interface can be devised to provide accumulated rotation information.  So connecting this to a 42.5 pound HG1075 Honeywell Laseref system is not out of the question. ;-)
