@@ -1,0 +1,734 @@
+<html>
+<title>Mini Inertial Navigation Display 1 (mIND1)</title>
+<center>
+<h1>Mini Inertial Navigation Display 1 (mIND1)</h1>
+<p>
+<h2>Single Axis Version for Honeywell GG1320AN Ring Laser Gyro</h2>
+<h2>Description, Assembly, Installation and Operation Manual</h2>
+<h3>Version 1.01 (19-Dec-2026)
+<p>
+<A HREF="../copyright.htm">Copyright &copy; 1994-2026</A>
+<br>
+Sam Goldwasser<br>
+--- All Rights Reserved ---
+<br>
+<br>
+</center>
+For contact info, please see the <A HREF="../emaillnk.htm">Sci.Electronics.Repair FAQ
+Email Links Page</A>.
+<br>
+<br>
+Reproduction of this document in whole or in part is permitted
+if both of the following conditions are satisfied:
+<ol>
+<li>This notice is included in its entirety at the beginning.
+<br>
+<li>There is no charge except to cover the costs of copying.
+</ol>
+</h3>
+<link rel="icon" href="mLMA1.ico?v=2" type="image/x-icon">
+<link rel="shortcut icon" href="mLMA1.ico?v=2" type="image/x-icon">
+<p>
+<A NAME="mLMA11toc"></A>
+<hr>
+<h2>Table of Contents</h2>
+<ul>
+<li><A HREF="#mIND1pre">Preface</a>
+ <ul>
+ <li><A HREF="#mIND1aac">Author and Copyright</a>
+ <li><A HREF="#mIND1dis">DISCLAIMER</a>
+ <li><A HREF="#mIND1ack">Acknowledgement</a>
+ </ul>
+<li><A HREF="#mIND1int">Introduction</a>
+<li><A HREF="#mIND1spc">Specifications</a>
+<li><A HREF="#mIND1wdp">Wiring Diagrams and Parts List</a>
+<li><A HREF="#mIND1pcb">Printed Circuit Boards</a>
+<li><A HREF="#mIND1pin">Arduino/Atmega Pin Assignments</a>
+<li><A HREF="#mIND1lvs">Latest Versions of the Firmware</a>
+<li><A HREF="#mIND1opr">Operation</a>
+<li><A HREF="#mIND1tbi">Three Button Control Panel</a>
+<li><A HREF="#mIND1frm">Firmware Technical Description</a>
+<li><A HREF="#mIND1trb">Troubleshooting</a>
+<li><A HREF="#mIND1ref">References</a>
+</ul>
+<p>
+<A NAME="mIND1pre"></A>
+<hr>
+<h3>Preface</h3>
+<h4><A NAME="mIND1aac">Author and Copyright</A></h3>
+
+Author: Samuel M. Goldwasser
+<p>
+For contact info, please see the
+<A HREF="../emaillnk.htm">Sci.Electronics.Repair FAQ
+Email Links Page</A>.
+<p>
+<A HREF="../copyright.htm">Copyright &copy<A> 1994-2026
+<br>
+All Rights Reserved
+<p>
+Reproduction of this document in whole or in part is permitted if both of the
+following conditions are satisfied:
+<p>
+1. This notice is included in its entirety at the beginning. 
+<br>
+2. There is no charge except to cover the costs of copying. 
+
+<h4><A NAME="mIND1dis">DISCLAIMER</a></h4>
+
+mIND1 is not intended to replace the $20,000 cockpit display in your Cessna
+but is intended for experimental purpose should you find a working Honeywell
+GG1320AN ring laser gyro in the trash. ;-)
+
+<h4><A NAME="mIND1ack">Acknowledgements</a></h4>
+
+Thanks to Jan Beck for getting me interested
+in microcomputer development.  If anyone had told me 
+six months ago that I'd be writing code for an Arduino-compatible
+board - and enjoying it (sort of) - I would have suggested
+they were certifiably nuts. ;-)
+Links to his Web information may be found under
+<A HREF="#mIND1ref">References</a>.
+<p>
+And more recently thanks to ChatGPT Plus for invaluable assistance in coding this thing! ;-)
+I'm usually quite skeptical of any claims about AI, but I have to hand it to ChatGPT.  From the
+time the GG1320AN was delivered on my doorstep to mIND1 being a fairly polished usable system
+including some creeping feature-ism ;-) was around 2 weeks.  And at least half of that time was
+constructing the interface cable, additions to the GG1320AN Interface board, modifying a pair of
+mLMA1 PCBs with the required cuts and jumpers, and assembling them for use with mIMD1.  Only
+a few days involved coding.  I could describe what I wanted and it would tell me exactly what
+to add or change.  Any errors were more likely due to screwing up a cut-and-paste to the C code.
+<p>
+And a final thanks to my trusty 50+ year old Weller soldering station without which the hardware
+changes could not have been done in such a timely manner. ;-)
+<br>
+<p>
+<A NAME="mIND1int"></A>
+<hr>
+<h3>Introduction</h3>
+
+mIND1 is a compact low cost instrument for testing the Honeywell GG1320AN ring laser
+gyro including a realistic heading display and readouts of relevant gyro parameters.
+However, much of it could be adapted to other inertial navigation sensors like FOG
+or MEMS devices, or even mechanical gyros, if an interface can be devised to provide
+accumulated rotation information.  So connecting this to a 42.5 pound HG1075 Honeywell
+Laseref system is not out of the question. ;-)
+<p>
+mIND1 consists of:
+<p>
+<ol>
+<li><b>Modified mLMA1 PCB:</b> This involves fewer than a half dozen cuts
+ and jumpers.  Only the 5 pin J3 header is required for the cable to the GG1320AN.
+<p>
+<li><b>Atmega 328 Nano 3.0:</b> This Arduino-compatible board is the brains including
+ capturing the 1 MBaud GG1320AN data and managing the display.  It should have enough
+ horsepower to easily accomodate 3 axes.
+<p>
+<li><b>One inch 240x240 pixel IPS LCD display:</b> This is a full color
+ (5,6,5 RGB) back-lit LCD using the ST7789 and GFX libraries.
+<p>
+<li><b>Firmware:</b> Written in C and does the real-time data capture with a software
+ UART, drives the 240x240 color display, and handles the Three Button Interface (TBI),
+ among others.
+<p>
+<li><b>Power:</b> Regulated source of 5 VDC.  This can be a USB port or a separate
+ 5 VDC power supply.  The GG1320AN requires its own source of 15 VDC and 5 VDC.  (See
+ below.)
+</ol>
+<p>
+A complete pocket-size Nav display based on mIND1 could be built into a
+1x2x4 inch case (excluding the RLG, though a MEMS-based sensor would perhaps fit). :-)
+<p>
+This document provides a general descriptions of the mIND1 hardware and
+firmware along with a wiring documentation, parts list, and construction
+guidelines.
+<p>
+Before you read any further, I can pretty much guarantee that this is really probably
+NOT of interest.  Using a GG1320AN - or 3 of them - for bicycle navigation would be
+rather silly. ;-)
+<p>
+<b>UPDATE</b>:
+<p>
+<ul>
+<li>(14-Dec-2026): Initial live testing demonstrated successful acquisition and decoding of
+ the GG1320AN 1 Mbaud serial data stream using a software receiver on the 16 MHz ATmega328P.
+ No additional UART or other interface logic was required. The navigation display
+ responded to manual rotation of the gyro as well as the rotation of the Earth, with
+ preliminary measurements consistent with the expected Earth rotation rate at the test
+ location, though initially high by around 1.7%. The cause of the discrepancy is being
+ investigated though the Earth having speeded up was not ruled out at that time. ;-)
+ However, careful adjustments using a 50 year old bubble level and long expired business
+ cards have confirmed the cause to be gyro tilt. ;-)
+<p>
+<li>(15-Dec-2026): Test to confirm that the Earth is rotating at the correct rate:
+<p>
+ <ul>
+ <li>Elapsed time: 10 minutes.
+ <li>Measured rotation: 1.611&deg;.
+ <li>Theoretical rotation at 40&deg;N: 1.6114&deg;.
+ <li>Hardware or software calibration: None applied.
+ </ul>
+<p>
+ Using the theoretical value at my location of 40°N latitude, that's ~250 ppm, or one part
+ in 4,000.  However, the difference is smaller than the display resolution of 0.001°, so
+ a conservative statement would be: "Agreement with the theoretical Earth rotation rate
+ to within 0.1%, without software calibration". ;-)
+ Quite respectable for business-card-assisted inertial navigation! ;-)
+<p>
+<li>(19-Dec-2026): Final anticipated major features added and tested including an option to null
+ out the Earth's rotation from the readout, a second Nav screen format with a genuine imitation
+ Crackerjack&trade; compass needle graphic, and diagnostics including a DSO-style display of the
+ GG1320AN data packets and real-time monitoring of GG1320AN status information.
+</ul>
+<p>
+<hr>
+
+<h3><A NAME="mIND1spc">Specifications</h2>
+
+<ul>
+<li><b>Inertial sensor compatibility:</b> Honeywell GG1320AN "digital" ring laser gyro.
+ This generates a 6 byte data stream that includes the accumulated rotation as a 2 byte
+ signed number.  Other devices that can have their data format processed to be
+ compatible would be suitable.  mIND1 can easily be modified to support other formats.
+<p>
+<li><b>RLG interface:</b> A separate breakout board provides power to the GG1320AN and a cable
+ adapter to mIND1.  Only 3 signals - Gyro Data Request, Gyro Data, and Gyro OK are
+ required. Using twisted pairs with 0.5K to 1K ohm series resistors for
+ "unpowered" sneak path protection.  Up to at least 2 meters may separate the Interface
+ board from the mIND1 PCB.
+<p>
+<li><b>Display:</b> 1x1 inch 240 x 240 pixel full color SPI IPS LCD ST-7789
+ compatible.  Options for Nav, Scope, and Status via a three-button control panel.
+<p>
+<li><b>Controller:</b> Atmega 328 Nano 3.0 microcontroller board.
+<p>
+<li><b>Power requirements:</b> 15 VDC at 300 mA max and 5 VDC at
+ 150 mA max for the GG1320AN; 5 VDC at less than 50 mA for the mIND1 PCB.  These may
+ come from a USB port on PC or laptop, quality USB charger, USB backup battery pack
+ (though they may shutoff if the load is too low, as it may be here,
+ typically around 50 mA), or regulated 5 VDC power supply.  With care, the Nano
+ can be powered from the GG1320AN 5 VDC (using an Schottky blocking diode to 5V
+ or voltage reduced from the 15 V supply to 7 or 8 V to Vin.
+<p>
+<li><b>Sampling rate:</b> This may be set in the firmware up to at least 1K s/s and
+ probably higher but may ultimately limited by some versions of the GG1320AN.  For
+ display, the default of 200 s/s should be more than enough.
+<p>
+<li><b>Processing:</b> An Exponential Moving Average (EMA) smooths out residual
+ jitter left over from the RLG dither motor.  The weighting is adjustable in firmware.
+<p>
+<li><b>User interface:</b> Three buttons in conjunction with the LCD provide all the
+ operational interaction required during operation.  The functions for the 3 buttons
+ are currently: Nav/Sim, Scope/Status, and Reset.  Non-interactive parameters can be
+ easily adjusted in the firmware.
+</ul>
+
+<h3><A NAME="mIND1wdp">Wiring Diagrams and Parts List</a></h3>
+
+The diagram below - sort of a hybrid between an complete electronic
+schematic and wiring diagram - shows the parts required for mIND1 V1
+systems.  Note that bypass capacitors are required across the +3.3, +5,
+and REF pins even if there are some on the board itself.  These will both
+cut down on noise in the signals and prevent erratic behavior like random
+resetting of the Atmega.  22 &micro;F capacitors are shown but anything
+similar will suffice.
+<p>
+<center>
+<img src="mIND1-V1-Wiring1.gif">
+</center>
+<p>
+<b><font color="red">Power for the IPS 240x240 pixel full color
+LCD is 3.3 VDC.  Its signal pins
+may not be 5 V-tolerant so it is critical to use voltage dividers for
+the 4 signals as shown so that they never go above 3.3 V.  Assure that these
+connections are secure as even a momentary transgression could have
+bad effects.  Also, the pinout for the LCD may differ depending on where
+it was purchased.  Especially important are VCC and GND, which may be swapped.
+Connecting it with reverse polarity even for an instant will likely damage or
+destroy the device.  (Don't ask me how I know.)
+So for testing, do not just pull one display out and poke
+another one in without checking the pin labels!</font></b>
+<p>
+For just testing the ST7789 SPI LCD, only the following is required:
+<p>
+<center>
+<img src="Nano_LCD_Wiring1.gif">
+</center>
+<p>
+The resistor values for the level shifter (here and for the full
+mIND1) are not critical as long as they
+are approximately in the ratio of 2:1.  So 1K with 470 to 510
+ohms should be fine.  But they shouldn't be much smaller (due to
+drive considerations) and if too large, there may be problems with
+the frequency response.  Under some undetermined conditions, a
+100 pF capacitor between D11 and GND is needed
+to prevent erratic behavior.  There is probably a race condition in
+the ST7789 library SPI timing.  More on this under "Troubleshooting", below.
+<p>
+If you have an mIND1 or (mLMA1) PCB, it can be used to test the LCD before fully
+populating it.  Or the circuit, above, can be built on a prototyping
+board or solderless breadboard.  The level shifter resistors are all in one
+block under the LCD.  R7-R10 are ~500 ohm; R11-R14 are ~1K ohm.
+See <A target="mIND" HREF="../mLMA1/LCD_Test.htm">Testing the ST7789 LCD
+using the Atmega 328P Nano 3.0 and Arduino IDE</a> for details.
+<p>
+This is a variation of a number of similar sketches found on the Web
+that can exercise the LCD without requiring any hardware much beyond the Nano
+and a few resistors as described above.  The normal mIND1 firmware may also
+be used.  Either of these can also be used to determine if a
+specific LCD comes up in normal or 8 color mode (see below).
+</ul>
+<p>
+<b>Electronic parts list for mIND1-V1</b>
+<p>
+<PRE>
+ Qty Description                    Comments
+-------------------------------------------------------------------------------
+ ^1  Atmega 328P NANO 3.0           Arduino board
+
+ ^1  ST7789 240x240 pixel IPS LCD   SPI 1 inch Color LCD display
+
+ ^1  mIND1 V1.0 PCB                 This is a modified mLMA1 V2 or V3 PCB
+
+ ^1  6x8 cm Perf. board             If not using PCB
+
+ ^1  Socket, 30 pin 0.6 inch DIP    For Atmega 328P NANO 3.0
+ ^1  Socket, 7 pin SIP              For LCD
+
+  1  Super bright LED, 3 mm         Ready indicator
+
+  1  Resistor, 10K ohm, 1/4 W       Current limiting for LEDs
+
+ ^4  Resistor, 470-510 ohm, 1/4 W   5V-3.3V level conversion
+ ^4  Resistor, 1K ohm, 1/4 W        5V-3.3V level conversion
+
+ ^2  Capacitor, 22 &micro;F               5V and 3.3V bypass
+  2  Capacitor, 22 &micro;F               REF and PD bypass
+
+ ^1  Capacitor, 100 pF              D11/SDA kludge +
+
+  3  Tactile switch                 Three button interface
+</PRE>
+<p>
+^ Parts for LCD test version ONLY.  LED optional.
+<p>
++ This capacitor may be needed to avoid data errors to the LCD resulting in it
+freezing or going blank, particularly if the +5V is marginal as it might be if
+powered via USB.  There may be a bug in the SPI code or hardware making the
+SCK-SDA timing too critical.  I would give an "F" for any student design like
+this, but so be it. :( :)  Locating the bug is above my pay grade (and has
+quite possibly been exterminated since original testing). ;-)  The capacitor doesn't
+seem to hurt in any case.
+<p>
+<b>Connectors and hardware</b>
+<p>
+<PRE>
+ Qty Description                    Comments
+-------------------------------------------------------------------------------
+  1  Header, 2 pin                  5V Power
+  1  Shell, 2 pin                   5V Power
+
+  1  Header, 5 pin                  GG1320 Interface
+  1  Shell, 5 pin                      "       "
+
+  7  Pins, female                   For above
+
+  4  M3-10 machine screw            Feet for prototyping board or PCB
+  4  M3 nut                         For feet
+
+  2  M2-18 machine screw            LCD mounting
+  6  M2 nut                         For LCD mounting
+</PRE>
+<p>
+The 10K ohm value for the LED current limiting resistors assumes ultra-bright LEDs,
+typical for green LEDs in 2026 and true of all white and blue LEDs.
+Most other colors are not ultra-bright, at least not yet.
+
+<h3><A NAME="mIND1pcb">mIND1 Printed Circuit Board</a></h3>
+
+As of now and probably forever, the mIND1 PCB is simply an mLMA1 PCB with
+not much more than the minimal components to run the LCD as described above,
+and fewer than a half dozen cuts and jumpers.
+<p>
+<center>
+<img src="mIND1-V1-PCB1.jpg" height=512>
+<h3>Populated mIND1 V1.00 PCB</h3>
+</center>
+<p>
+The PCB board is around 6x8 cm with sockets for the Atmega and LCD, and
+will have all the components in the wiring diagram for the Yaw (Z) axis.
+The dimensions are just over 8 x 6 cm (3.2 x 2.4 inches), similar to
+the prototype.  Should you come across a dozen GG1320ANs in a dumpster,
+I would be happy to trade a blank PCB for a few. ;-)
+<p>
+The complete schematic may be found as a PDF at
+<A target="mIND" HREF="sgindsch.pdf">Mini Inertial Navigation Display V1.0
+Schematic</A>.
+<p>
+<center>
+<img src="mIND1-V1-PCB-Layout1.gif" height=500>
+<h3>mIND1-V1.0 PCB Layout using mLMA1 PCB showing Required Cuts and Jumpers</h3>
+</center>
+<p>
+Many of the parts shown on the silkscreen are leftovers from mLMA1 and
+are not populated for mIMD1.  Note that if using a blank mLMA1 older V2 PCB, the cuts and
+jumpers near the DIP switch are not needed, only for J3, the GG1320AN Interface
+connector.
+
+<h3><A NAME="mIND1pin">Atmega/Arduino Pin Assignments</a></h3>
+
+Here is a list of the Atmega 328 Nano 3.0 external pins used by mIND1-V2:
+<p>
+<b>Preliminary mIND1 Nano Pin Assignments</b>
+<p>
+<pre>
+   Nano pin   Physical Pin   AVR port    Function
+ ------------------------------------------------------------------------------------
+     D0           2           PD0       USB RX
+     D1           1           PD1       USB TX
+     D2           5           PD2       Pushbutton 1 (Nav Axis Select)
+     D3           6           PD3       Pushbutton 2 (Axis Data Select) 
+     D4           7           PD4       Pushbutton 3 (Axis Action)
+     D5           8           PD5       Gyro X (Roll) Data (future)
+     D6           9           PD6       Gyro Y (Pitch) Data (future)
+     D7          10           PD7       Gyro Z (Yaw) Data
+     D8          11           PB0       Gyro X OK (future)
+     D9          12           PB1       LCD DC
+    D10          13           PB2       Spare (Reserved SPI)
+    D11          14           PB3       LCD SDA (MOSI)
+    D12          15           PB4       Gyro Y OK (future)
+    D13          16           PB5       LCD SCL (SCK)
+    D14 (A0)     19           PC0       Gyro X (Roll) Sample Request (future)
+    D15 (A1)     20           PC1       Gyro Y (Pitch) Sample Request (future)
+    D16 (A2)     21           PC2       Gyro Z (Yaw) Sample Request
+    D17 (A3)     22           PC3       Gyro Z (Yaw) OK
+    D18 (A4)     23           PC4       Green Ready LED
+    D19 (A5)     24           PC5       LCD RES
+   A6–A7       25-26         ADC6–7     Spare analog inputs
+
+   Reset          3           --        Reset
+    5V           27           --        +5 VDC
+    GND         4,29          --        GND
+    VIN          30           --        Optional DC input (+7 to +8 VDC recommended)
+</pre>
+<p>
+D0 and D1 are reserved for the USB port should sending data to &micro;MD0 or &micro;MD2
+be desired in the future, or for diagnostics.
+<p>
+<b><font color="red">
+CAUTION: The Nano 3.0 can take +12 VDC on VIN since it has an on-board
+5 V regulator.  But apparently there can be problems when connecting to USB
+as I found out.  Inadvertent ground loops (or something) can result in
+erasing its brain or damaging the USB chip.  Exactly why this occurred is
+still not clear.  The NANO was connected to USB and then the 12 V adapter
+was plugged in, at which point the USB dropped out, never to be heard
+from again with this board.  The regulated wall adapter was on the same
+circuit and isolated in any case, so it <i>should not</i> have caused problems.
+The Atmega microprocessor is still running something so it's not totally
+dead, thus the suspicion that the problem is the USB chip.  But I've been
+unable to change it so far, even with a programmer.  On another board,
+the USB is alive but firmware cannot be downloaded - either the Atmega chip
+is dead or the boot loader code was damaged.
+Therefore, it is recommended that only the USB on a PC or laptop, a USB wall
+adapter, USB backup battery, or 5 V power supply be used.
+</font></b>
+
+<h3><A NAME="mIND1cos">Computer and Operating System Requirements</a></h3>
+
+None at present.  However, the Terminal function of the IDE may be used to
+confirm that the mIND1 is alive.  When started, it will display something like:
+<p>
+<PRE>
+  Mini Inertial Navigation Display Version: 1.10
+
+  Display Initialized
+</PRE>
+<p>
+And that's it! ;-)  But doesn't care if there is nothing at the other end.
+
+<h3><A NAME="mIND1lvs">Latest Versions of the Firmware</a></h3>
+
+<ul>
+<li><b><A target="mIND" HREF="mIND1_fw_V1.14/mIND1_fw_V1.14.ino">mIND1
+ Firmware Version 1.14</a></b>.  This has all major features currently anticipated.
+</ul>
+<p>
+The firmware sketch can be compiled and uploaded using the Arduino IDE.  Check the code for the
+required libraries.
+<p>
+Here is the revision history.  Better for it to be here than bloating the sketch with junk no
+one cares about!:
+<p>
+<pre>
+/*****************************************************************************************************************/
+/*   Mini Inertial Navigation Display (mIND) Firmware using Atmega 328 Nano 3.0 and minimal external hardware.   */
+/*      Copyright (c) 1994-2026 by Samuel M. Goldwasser / Sam's Laser FAQ at http://www.repairfaq.org/sam/       */
+/*  This code may be used for non-commerical purposes as long as the above notice is included in its entirety.   */
+/*****************************************************************************************************************/
+
+// V0.00 First version.  The only difference from mLMA1 is the banner text and stipping of code. ;-)
+// V0.02 Updated pin assignments.
+// V0.03 Formatted welcome screen and GG1320AN Yaw (Z Axis) display screen.
+// V0.04 ChatGPT cleanup. ;-)
+// V0.05 Changed name.
+// V0.06 More fine tuning of display format.
+// V0.07 Place holder.
+// V0.08 Scope display working with simulated data.
+// V0.09 Some cleanup and more cleanup.
+// V0.10 Added selection for Yaw (Nav) and Sim axes.
+// V0.11 Cleanup.
+// V0.12 First live version with GG1320AN!
+// V1.00 First released version.
+// V1.01 Separate Sim and Yaw navigation data.
+// V1.02 Minor reset BT3 fixes.
+// V1.03 Use explicit Gyro Sample Requets instead of the 555.
+// V1.04 Format Data screen.
+// V1.05 Cleanup.
+// V1.06 Added adjustable sample rate and exponential moving average (EMA) filter.
+// V1.07 Added dynamic button labels. 
+// V1.08 Implement Status screen.
+// V1.09 Added Earth rotation compoensation option to BT3 reset function.
+// V1.10 Interrupt-driven sampling to eliminate LCD update delays.
+// V1.11 Live Status screen implemented.
+// V1.12 Minor Status display refinements and dynamic simulated Up Time and Run Time.
+// V1.14 Add Nav 2 display with Crackerjack compass needle. ;-)
+</pre>
+
+<h3><A NAME="mIND1tbi">Three Button Interface (TBI)</a></h3>
+
+All user interaction with mIND1 is through three physical pushbuttons below the LCD display.
+They are identified by their functions at the bottom of the LCD.  Unlike mLMA1 which has a
+convoluted but elegant button manager, mIND1 uses a relatively simple one. (And it will
+hopefully remain that way!) ;-)
+<p>
+<ul>
+<li><b>Axis (BT1, left button):</b> Selects between Sim (simulated gyro data) and Yaw
+ (actual GG1320AN data). Changing the axis also returns the display to Nav mode. Roll, Pitch,
+ and combined three-axis displays may be implemented in the future.  But don't hold your
+ breath in anticipation. ;-)
+<p>
+<li><b>Mode (BT2, center button):</b>: Cycles through the navigation display (Nav), the
+ serial data oscilloscope display (Scope), and GG1320AN status display (Status) for
+ the selected axis.  Scope and Status are primarily for troubleshooting of the GG1320AN
+ or interface.  A normal user shouldn't be interested or care.
+<p>
+<li><b>Action (BT3, right button)</b>: A short press resets the heading and total rotation
+ to 0.000 and elapsed time to 0:00:00 for the current Nav diaplsy (Sim or Yaw).  In Yaw mode
+ <i>only</i> (or other mode with a GG1320AN attached if there ever is one), a BT3 press longer than 1
+ second will initiate a calibration cycle where the Earth's rotation
+ is measured for a fixed time period and will then be nulled out.
+ During the calibration cycle, the GG1320AN must be absolutely stationary.  The Status bar
+ will flash orange for the duration and then turn green when
+ complete.  The calibration remains valid as long as the orientation of the gyro's
+ sensing axis relative to Earth does not change substantially.  Since the GG1320AN is
+ flat on a tabletop for testing, this condition is satisfied.  Another long press
+ of BT3 will cancel the calibration and the Status
+ bar will return to orange.  The calibration time is currently 1 second for testing but
+ can be much longer for better null accuracy.  It's just a #define in the firmware.
+</ul>
+<p>
+The labels at the bottom of the LCD change to reflect the effect if the associated button
+is pressed.
+<p>
+
+<h3><A NAME="mIND1opr">Operation</a></h3>
+
+Applying power to the mIND1 PCB or resetting the Nano starts the firmware.  The initial
+display will look something like:
+<p>
+<center>
+<img src="mIND1-V1-Welcome1.jpg" height=350>
+<h3>Initial Display after Boot</h3>
+</center>
+<p>
+Though the version will probably be way out of date. ;-)
+After a second or so, that display irises to black and then the Sim Nav1 screen appears based on
+the assumption that the GG1320AN may not be turned on or even connected yet.
+The Sim Nav1 screen has exactly the same format as the actual Yaw (or other axis) Nav1 screen
+with the same parameters but they are, uh, simulated. ;-)
+There are 2 Nav screen options: Data (Nav1) and Compass (Nav2).
+<p>
+<center>
+<img src="mIND1-V1-Sim-Nav-Screen1.jpg" height=350>
+<h3>Typical Main Sim Nav Display after Startup</h3>
+</center>
+<p>
+The annotation for Nav1 is as follows and should be fairly stable:
+<p>
+<ul>
+<li><b>mIND1 identifier and version #:</b> These will remain the same for all screen formats.
+<li><b>Status bar:</b> This will always be yellow for Sim operation.
+<li><b>Button labels:</b> These will change to reflect the context-dependent functions of the buttons.
+<li><b>Axis:</b> "Sim" in this case.
+<li><b>Heading value:</b> The range is &plusmn;180 degrees.
+<li><b>Heading ruler:</b> A graphic which tracks the heading.
+<li><b>Yaw Rate:</b> "Sim Rate" would not make sense.  So since there is currently only a Yaw
+ axis, that is what is shown.
+<li><b>Total Rot:</b> For the simulation, it has a range of &plusmn;900 degrees incrementing and
+ decrementing by Yaw Rate.
+<li><b>Elapsed:</b> The time since the last Reset or Earth rotation calibration cycle.
+</ul>
+<p>
+The Yaw Nav1 screen has the same organization as the Sim Nav1 screen.  The Status bar at the top
+will indicate:
+<p>
+<ul>
+<li><b>Normal operation with Earth's rotation nulled out:</b> Green.
+<li><b>Operation with heading including Earth's rotation:</b> Orange.
+<li><b>Earth rotation null cycle in progress:</b> Blinking orange.
+<li><b>GG1320AN fault, powered off, or disconnected:</b> Red.
+</ul>
+<p>
+<center>
+<img src="mIND1-V1-Yaw-Nav-Screen1.jpg" height=350>
+&nbsp;&nbsp;
+<img src="mIND1-V1-Yaw-Nav1-Screen1.jpg" height=350>
+<h3>Typical Live Yaw Axis Nav and Nav1 screens</h3>
+</center>
+<p>
+The example on the left, above, is a fairly accurate rendition of the display of the Earth's
+rotation at 40&deg;L accumulated over 10 minutes.  The one on the right shows a sample Nav2
+Crackerjack&trade; compass display.  (That option was not present before V1.14, thus the
+center button for those shows "Scope" rather than "Nav2".
+<p>
+The other two screens are really only for diagnostics and mostly of no interest to the basic user. ;-)
+They are accessed by pressing the center button.  The displays willl then cycle through
+Nav->Scope->Status->Nav.... etc. when the center button is pressed.
+<p>
+<ul>
+<li><b>Scope:</b> displays a rendition of the 6 bytes of the GG1320AN transmitted data packet in
+ a DSO-style format along with 0s and 1s below them.  The order is LSB-MSB.  The GG1320AN outputs
+ an unsigned 16-bit cumulative angle count that wraps around. The firmware interprets the difference
+ between successive counts as signed to calculate total rotation accounting for overflow and
+ underflow. The Scope screen displays the raw 16-bit count in both hexadecimal and signed decimal
+ formats.  B1, B2, B5, and B6 are the other 4 byles with parameters and diagnostic information.
+ They probably cannot be interpreted by mere humans. ;-)
+<p>
+ Since the display update rate is most likely much lower than the sample request rate, only a
+ sub-set of the actual packets will appear.  And unless you have the GG1320AN data format
+ decoder firmware option for both your eyebalss and brain, will be mostly meaningless.
+<p>
+<li><b>Status:</b> lists internal status readouts including internal temperature and measured
+ dither frequency, as well  as parameters like the last 6 digits of the serial number (which
+ are all that are apparently stored).  (A pecularity that has been noted is that a change in
+ the "Run Time" (the accumulated total hours the GG1320AN has been powered)
+ may not be retained in the GG1320AN over multiple power cycles.  It is believed that this is
+ a feature and not a bug to minimize wear of its GG1320AN's non-volatile EEPROM.  It therefore
+ updates it only after some minimal Up Time, greater than the few minutes I keep it powered
+ during each test.  For most real applications this is irrelevant.)
+</ul>
+<p>
+<center>
+<img src="mIND1-V1-Yaw-Scope-Screen1.jpg" height=350>
+&nbsp;&nbsp;
+<img src="mIND1-V1-Yaw-Status-Screen1.jpg" height=350>
+<h3>Typical Live Yaw Axis Scope and Status Screens</h3>
+</center>
+<p>
+As with the Nav screen, the status bar at the top will change color as appropriate.
+
+<h3><A NAME="mIND1frm">Firmware Technical Description</a></h3>
+
+Since no one probably cares and ChatGPT Plus is really the only entity that understand it,
+I had it write this summary:
+<p>
+<blockquote>
+<ul>
+<li>The mIND1 firmware is written primarily in C, with a small section of AVR assembly code for
+ timing-critical serial data acquisition. Its principal functions are:
+<p>
+<li>Initialization: Configures the Nano's I/O ports, initializes the ST7789 LCD, displays the welcome
+ screen, initializes navigation variables, and starts Timer1 for periodic gyro acquisition.
+<p>
+<li>Data acquisition: Timer1 generates interrupts at a selectable rate
+ (normally 200 samples per second). The interrupt routine issues a
+ Sample Request to the GG1320AN and captures its six-byte, 1 Mbaud
+ serial data packet using cycle-controlled assembly code. No hardware
+ UART is required.
+<p>
+<li>Data processing: Packets are checked for framing, checksum, and
+ normal gyro status. Differences between successive 16-bit gyro counts
+ are accumulated in a 64-bit signed integer, automatically
+ accommodating rollover in either direction. The accumulated count is
+ converted to degrees and processed by an exponential moving average
+ (EMA) filter to reduce residual dither jitter.
+<p>
+<li>Navigation: The foreground code calculates heading, total rotation,
+ rotation rate, and elapsed time. Optional Earth rotation compensation
+ subtracts the apparent rotation rate measured during a stationary
+ calibration interval. Simulated and actual navigation data are
+ maintained independently.
+<p>
+<li>Display and controls: The main loop manages the three-button
+ interface and updates the selected Nav, Scope, or Status display. Data
+ is transferred atomically from the interrupt routine to the foreground
+ code so display rendering cannot introduce inconsistent readings. The
+ display update rate is independent of the requested gyro sampling
+ rate. The green LED indicates acquisition activity.
+<p>
+<li>
+ The firmware leaves the Nano's hardware serial port available for
+ future communication with an external computer. The Status display is
+ currently a placeholder for decoding additional GG1320AN diagnostic
+ parameters.
+</ul>
+</blockquote>
+<p>
+While ChatGPT doesn't appear to like to put in too many comments, the funtions of most
+of the subroutines based on their names and the variable nambes is fairly self evident.
+
+<h3><A NAME="mIND1trb">Troubleshooting</a></h3>
+
+Naturally, all is expected to go smoothly.  But if it doesn't, here are
+some common problems.  Some of these may be bugs in the firmware
+as hard as that is to believe.  So, if you find something that cannot
+be understood or solved based on what's below, contact us for a timely
+response.  "Timely" is defined as no later than when the Sun becomes
+a red giant. :-)
+<p>
+The most likely problem will be that nothing shows up on the display.
+If 3.3 V power to the LCD is correct, at least the backlight should be on.
+Doublecheck the wiring.  There are only 4 signals but its amazing how
+many permutations of incorrect wiring are possible! ;-)  Also, if you are
+NOT using a Atmega board, the 3 hardware SPI signals may be on different pins.
+<p>
+There may also be a timing issue in the SPI library resulting in erratic
+behavior if using a solderless breadboard with its high capacitance.
+As horrible as this may sound, a 100 pF capacitor to GND on pin D11
+has cured that.  There should be no problem using the PCB, but should
+there be something going that can't be explained, try it. ;-)  Since I
+am not your Logic Design course instructor, I won't fail you for putting
+an analog component on a digital signal. :-)
+
+<h3><A NAME="mIND1ref">References</a></h3>
+
+These links open in a <i>single</i> new window or tab.
+
+<h4>Honeywell GG1320AN</h4>
+
+<ol>
+<li><A target="mIND" HREF="../laserlia.htm#liarlgc2a">Sam's Laser FAQ Honeywell GG1320AN Ring Laser Gyro</a>
+<li><A target="mIND" HREF="GG1320AN-User-Manual-ED9102-01.pdf">Honeywell GG1320AN User's Manual</a>
+</ol>
+<p>
+<h4>Arduino</h4>
+<ol start = 3>
+<li><A target="mIND" HREF="https://www.arduino.cc/en/Main/Software">Arduino IDE, Reference, Tutorials, more</a>
+</ol>
+
+<h4>Atmega 328 Nano 3.0</h4>
+
+<ol start = 4>
+<li><A target="mIND" HREF="https://www.arduino.cc/en/Main/ArduinoBoardNano">Atmega 328 Nano 3.0</a>
+<li><A target="mIND" HREF="http://electropit.com/index.php/2015/09/06/arduino-nano-v3-0-clones/">Arduino Nano v3.0 clones (How-to & Review)</a>
+</ol>
+<p>
+<h4>Jan Beck's Information</h4>
+<p>
+<ol start = 6>
+<li><A target="mIND" HREF="https://sites.google.com/site/janbeck/">Interferometer
+ Project Pages</a>
+</ol>
+<hr>
+<p>
+</html>
