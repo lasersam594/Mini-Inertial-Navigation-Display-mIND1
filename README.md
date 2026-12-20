@@ -17,6 +17,6 @@ mIND1 consists of:
 
 A complete pocket-size Nav display based on mIND1 could be built into a 1x2x4 inch case (excluding the RLG, though a MEMS-based sensor would perhaps fit). :-)
 
-The document "Mini Inertial Navigation Display 1 (mIND1)" (mIND1.htm) provides a general descriptions of the mIND1 hardware and firmware along with a wiring documentation, parts list, and construction guidelines.
+The document "Mini Inertial Navigation Display 1 (mIND1)" provides a general descriptions of the mIND1 hardware and firmware along with a wiring documentation, parts list, and construction guidelines.
 
 However, before you read any further, I can pretty much guarantee that this is really probably NOT of interest.  Using a GG1320AN - or 3 of them - for bicycle navigation would be rather silly. ;-)
