@@ -440,7 +440,7 @@ void setup()
   Serial.print(F(" Version: "));
   Serial.println(FirmwareVersion);
 
-  tft.init(240, 240);   // initialize a ST7789 chip, 240x240 pixels
+  tft.init(240, 240);   // initialize ST7789 chip, 240x240 pixels
 
   Serial.println(F("Display Initialized"));
 
@@ -1594,9 +1594,9 @@ void Display_Nav_Data(void)
   MM = (Nav->Elapsed_Time / 60) % 60;
   SS = Nav->Elapsed_Time % 60;
 
-  sprintf(Buf, "%lu:%02lu:%02lu", HH, MM, SS);
+  sprintf(Buf, "%4lu:%02lu:%02lu", HH, MM, SS);
 
-  tft.setCursor(150, 190);
+  tft.setCursor(114, 190);
   tft.print(Buf);
 }
 
