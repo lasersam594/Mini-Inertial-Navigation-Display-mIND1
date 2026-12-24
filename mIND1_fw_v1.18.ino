@@ -1,10 +1,44 @@
 /*****************************************************************************************************************/
 /*   Mini Inertial Navigation Display (mIND) Firmware using Atmega 328 Nano 3.0 and minimal external hardware.   */
-/*      Copyright (c) 1994-2026 by Samuel M. Goldwasser / Sam's Laser FAQ at http://www.repairfaq.org/sam/       */
+/*     Copyright (c) 1994-2026 by Samuel M. Goldwasser / Sam's Laser FAQ at https://www.repairfaq.org/sam/       */
 /*  This code may be used for non-commerical purposes as long as the above notice is included in its entirety.   */
+/*                 Please see https://repairfaq.org/sam/mIND1/mIND1.htm for more information.                    */
 /*****************************************************************************************************************/
 
-// Please see https://repairfaq.org/sam/mIND1/mIND1.htm for the revision history.
+// ============================================================================
+// Firmware reversion history
+// ============================================================================
+
+// V0.00 First version.  The only difference from mLMA1 is the banner text and stipping of code. ;-)
+// V0.02 Updated pin assignments.
+// V0.03 Formatted welcome screen and GG1320AN Yaw (Z Axis) display screen.
+// V0.04 ChatGPT cleanup. ;-)
+// V0.05 Changed name.
+// V0.06 More fine tuning of display format.
+// V0.07 Place holder.
+// V0.08 Scope display working with simulated data.
+// V0.09 Some cleanup and more cleanup.
+// V0.10 Added selection for Yaw (Nav) and Sim axes.
+// V0.11 Cleanup.
+// V0.12 First live version with GG1320AN!
+// V1.00 First released version.
+// V1.01 Separate Sim and Yaw navigation data.
+// V1.02 Minor reset BT3 fixes.
+// V1.03 Use explicit Gyro Sample Requets instead of the 555.
+// V1.04 Format Data screen.
+// V1.05 Cleanup.
+// V1.06 Added adjustable sample rate and exponential moving average (EMA) filter.
+// V1.07 Added dynamic button labels. 
+// V1.08 Implement Status screen.
+// V1.09 Added Earth rotation compoensation option to BT3 reset function.
+// V1.10 Interrupt-driven sampling to eliminate LCD update delays.
+// V1.11 Live Status screen implemented.
+// V1.12 Minor Status display refinements and dynamic simulated Up Time and Run Time.
+// V1.14 Add Nav 2 display with Crackerjack&trade; compass needle. ;-)
+// V1.15 Added diagnostic dump option via USB serial of GG1320AN tag values.
+// V1.16 Added Dump screen for values whose functions we have taken guesses.
+// V1.17 Skipped / unchanged.
+// V1.18 ChatGPT housekeeping cleanup and minor teaks with some comments added. ;-)
 
 // ============================================================================
 // Firmware version and compile-time options
@@ -427,7 +461,7 @@ void setup()
   pinMode(Gyro_Pitch_Sample_Request, OUTPUT);
   pinMode(Gyro_Yaw_Sample_Request, OUTPUT);
 
-  pinMode(Ready_LED, OUTPUT);
+  pinMode(Ready_LED, INPUT);
   pinMode(Spare1, INPUT_PULLUP);
 
   digitalWrite(Gyro_Roll_Sample_Request, LOW);
@@ -524,6 +558,11 @@ void loop()
     }
 
     Update_Status_Indicator();
+
+    if (Yaw_Data_OK())
+      DDRC |= _BV(PC4);
+    else
+      DDRC &= ~_BV(PC4);
   }
 
 #ifdef TAG_DEBUG
